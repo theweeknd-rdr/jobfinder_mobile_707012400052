@@ -121,6 +121,34 @@ void main() {
   });
 
   group('ApiService HTTP handling', () {
+    test('login accepts both token and access_token response keys', () async {
+      for (final key in ['token', 'access_token']) {
+        final api = ApiService(
+          localDb: _FakeLocalDb(),
+          client: MockClient(
+            (_) async => http.Response(
+              jsonEncode({
+                key: 'sanctum-token-123',
+                'user': {
+                  'id': 1,
+                  'name': 'Admin JobFinder',
+                  'email': 'admin@jobfinder.test',
+                  'role': 'admin',
+                },
+              }),
+              200,
+            ),
+          ),
+        );
+        final res = await api.login(
+          email: 'admin@jobfinder.test',
+          password: 'password123',
+        );
+        expect(res.data.token, 'sanctum-token-123');
+        expect(res.data.user.isAdmin, isTrue);
+      }
+    });
+
     test('sends Accept and Bearer token headers and handles 200 list', () async {
       http.Request? captured;
       final client = MockClient((req) async {

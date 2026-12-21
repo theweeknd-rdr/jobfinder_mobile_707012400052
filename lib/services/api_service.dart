@@ -246,7 +246,13 @@ class ApiService {
         ? root['data'] as Map<String, dynamic>
         : root;
 
-    final token = (nestedData['token'] ?? root['token'])?.toString() ?? '';
+    final token = (nestedData['token'] ??
+                nestedData['access_token'] ??
+                root['token'] ??
+                root['access_token'])
+            ?.toString()
+            .trim() ??
+        '';
     final rawUser = nestedData['user'] ?? root['user'];
     if (token.isEmpty || rawUser is! Map<String, dynamic>) {
       throw const ApiException(message: 'Respons login dari server tidak valid.');
